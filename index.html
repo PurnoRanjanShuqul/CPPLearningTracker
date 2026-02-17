@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>C++ for Robotics – Learning Tracker + Docs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #f9fafb;
+      --primary: #2563eb;
+      --primary-strong: #1d4ed8;
+      --accent: #22c55e;
+      --text-main: #0f172a;
+      --text-muted: #6b7280;
+      --border-soft: #e5e7eb;
+      --shadow-soft: 0 18px 50px rgba(15, 23, 42, 0.32);
+      --radius-lg: 18px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --transition-fast: 0.18s ease;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 32px 16px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      display: flex; align-items: stretch; justify-content: center;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56,189,248,.12), transparent 55%),
+        radial-gradient(circle at 100% 0%, rgba(94,234,212,.10), transparent 55%),
+        linear-gradient(145deg, #020617 0%, #020617 100%);
+      color: var(--text-main);
+    }
+    .shell {
+      width: 100%; max-width: 1120px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr);
+      gap: 20px; align-items: stretch;
+    }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: minmax(0, 1fr); }
+    }
+    .card-main, .card-side {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 22px 22px 26px;
+      border: 1px solid rgba(148,163,184,0.35);
+      backdrop-filter: blur(18px);
+    }
+    .card-main {
+      max-height: calc(100vh - 64px);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    header {
+      display: flex; flex-wrap: wrap;
+      align-items: flex-start; justify-content: space-between;
+      gap: 8px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 10px;
+    }
+    header h1 {
+      margin: 0; font-size: 1.45rem;
+      letter-spacing: .01em; color:#020617;
+    }
+    header p { margin:4px 0 0; font-size:.85rem; color:var(--text-muted); }
+    .badge {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:4px 10px; border-radius:999px;
+      font-size:.73rem; font-weight:500;
+      background:rgba(37,99,235,.06);
+      color:var(--primary-strong);
+      border:1px solid rgba(37,99,235,.28);
+    }
+    .badge-dot {
+      width:9px; height:9px; border-radius:50%;
+      background: radial-gradient(circle, var(--accent), #16a34a);
+      box-shadow:0 0 0 5px rgba(34,197,94,.22);
+    }
+    .progress-section {
+      margin-top:12px; margin-bottom:6px;
+      border-radius:var(--radius-md);
+      padding:10px 12px;
+      background:linear-gradient(120deg,rgba(37,99,235,.04),rgba(59,130,246,.08));
+      border:1px solid rgba(129,140,248,.38);
+      display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    }
+    .progress-info { flex:1 1 160px; min-width:0; }
+    .progress-label-row {
+      display:flex; align-items:baseline; justify-content:space-between;
+      gap:6px; margin-bottom:4px;
+    }
+    .progress-label {
+      font-size:.83rem; font-weight:600; color:#020617;
+      text-transform:uppercase; letter-spacing:.08em;
+    }
+    .progress-small-text {
+      font-size:.78rem; color:var(--text-muted); white-space:nowrap;
+    }
+    .progress-bar-wrap {
+      width:100%; height:9px; border-radius:999px;
+      background:rgba(148,163,184,.35);
+      overflow:hidden; box-shadow:inset 0 0 0 1px rgba(15,23,42,.04);
+    }
+    .progress-bar {
+      height:100%; width:0; border-radius:inherit;
+      background:linear-gradient(90deg,#22c55e,#16a34a,#22c55e);
+      box-shadow:0 0 0 1px rgba(15,23,42,.15),0 6px 16px rgba(22,163,74,.45);
+      transition:width .28s cubic-bezier(.23,1,.32,1);
+    }
+    .progress-bar.complete {
+      background:linear-gradient(90deg,#f97316,#facc15,#22c55e);
+    }
+    .progress-percentage {
+      min-width:60px; text-align:right;
+      font-size:1.1rem; font-weight:700; color:#0b1120;
+    }
+    .progress-percentage span {
+      font-size:.8rem; font-weight:500; color:var(--text-muted); margin-left:2px;
+    }
+    .reset-btn {
+      border:none; outline:none;
+      background:rgba(15,23,42,.03);
+      color:var(--text-muted);
+      font-size:.78rem; padding:6px 10px;
+      border-radius:999px; cursor:pointer;
+      display:inline-flex; align-items:center; gap:5px;
+      transition:background var(--transition-fast),color var(--transition-fast),transform .1s;
+    }
+    .reset-btn:hover {
+      background:rgba(15,23,42,.08); color:#0f172a;
+      transform:translateY(-.5px);
+    }
+    .reset-btn:active {
+      transform:translateY(.5px);
+      background:rgba(15,23,42,.12);
+    }
+    .reset-icon {
+      width:13px; height:13px; border-radius:50%;
+      border:1px solid rgba(148,163,184,.8);
+      display:inline-flex; align-items:center; justify-content:center;
+      font-size:9px;
+    }
+    .topics-scroll {
+      margin-top:10px; padding-right:4px;
+      overflow-y:auto; max-height:100%;
+      overscroll-behavior:contain;
+      scrollbar-width:thin;
+      scrollbar-color:rgba(148,163,184,.8) transparent;
+    }
+    .topics-scroll::-webkit-scrollbar { width:7px; }
+    .topics-scroll::-webkit-scrollbar-thumb {
+      background:rgba(148,163,184,.7); border-radius:999px;
+    }
+    .section {
+      margin-top:14px; padding:10px 10px 12px;
+      border-radius:var(--radius-md);
+      border:1px solid rgba(209,213,219,.9);
+      background:rgba(249,250,251,.88);
+    }
+    .section-header {
+      display:flex; justify-content:space-between;
+      align-items:baseline; gap:8px; margin-bottom:6px;
+    }
+    .section-title { margin:0; font-size:.95rem; font-weight:700; color:#111827; }
+    .section-subtitle { margin:0; font-size:.8rem; color:var(--text-muted); }
+    .section-count { font-size:.78rem; color:var(--text-muted); }
+    .topics-grid {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:4px 14px; margin-top:4px;
+    }
+    @media (max-width:640px) {
+      .topics-grid { grid-template-columns:1fr; }
+    }
+    .topic {
+      display:flex; align-items:flex-start; gap:7px;
+      padding:6px; border-radius:var(--radius-sm);
+      cursor:pointer;
+      transition:background var(--transition-fast), transform .07s;
+    }
+    .topic:hover { background:rgba(209,213,219,.45); transform:translateY(-.5px); }
+    .topic.active { background:rgba(37,99,235,.12); box-shadow:0 0 0 1px rgba(37,99,235,.4); }
+    .topic input[type="checkbox"] {
+      margin-top:2px; width:17px; height:17px;
+      cursor:pointer; accent-color:var(--primary-strong);
+    }
+    .topic-text { display:flex; flex-direction:column; gap:1px; font-size:.84rem; }
+    .topic-title { font-weight:500; color:#111827; }
+    .topic-note { font-size:.75rem; color:var(--text-muted); }
+
+    /* Right side docs panel */
+    .card-side {
+      color:#e5e7eb;
+      background:
+        radial-gradient(circle at top left, rgba(59,130,246,.16), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(16,185,129,.12), transparent 55%),
+        #020617;
+      border-color:rgba(148,163,184,.55);
+      display:flex; flex-direction:column; gap:12px;
+    }
+    .side-title { margin:0 0 4px; font-size:.95rem; font-weight:700; color:#e5e7eb; }
+    .side-sub { margin:0 0 4px; font-size:.8rem; color:#9ca3af; }
+
+    .doc-viewer {
+      flex:1 1 auto;
+      margin-top:4px;
+      padding:10px 10px;
+      border-radius:var(--radius-md);
+      background:rgba(15,23,42,.9);
+      border:1px solid rgba(148,163,184,.7);
+      overflow-y:auto;
+      max-height:calc(100vh - 140px);
+    }
+    #doc-title {
+      margin:0 0 6px;
+      font-size:.95rem; font-weight:700; color:#f9fafb;
+    }
+    #doc-content {
+      font-size:.8rem; line-height:1.45; color:#d1d5db;
+    }
+    #doc-content h4 {
+      margin:8px 0 4px; font-size:.82rem; color:#e5e7eb;
+    }
+    #doc-content ul { margin:4px 0 8px 18px; padding:0; }
+    #doc-content li { margin-bottom:2px; }
+    #doc-content pre {
+      margin:6px 0 8px;
+      padding:8px 10px;
+      border-radius:8px;
+      background:#020617;
+      border:1px solid rgba(55,65,81,.9);
+      overflow-x:auto;
+      font-size:.75rem;
+    }
+    #doc-content code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    .side-footer {
+      margin-top:6px; padding-top:8px;
+      border-top:1px solid rgba(31,41,55,.8);
+      font-size:.75rem; color:#9ca3af;
+      display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;
+    }
+    .side-footer strong { color:#e5e7eb; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- LEFT: tracker -->
+    <div class="card-main">
+      <header>
+        <div>
+          <h1>C++ for Robotics – Learning Tracker</h1>
+          <p>টপিক শিখে টিক দাও, আর টপিকের উপর ক্লিক করলে ডান পাশে বাংলা নোট/উদাহরণ দেখবে।</p>
+        </div>
+        <div class="badge">
+          <span class="badge-dot"></span>
+          Offline • Progress & notes are stored in this browser
+        </div>
+      </header>
+
+      <div class="progress-section">
+        <div class="progress-info">
+          <div class="progress-label-row">
+            <div class="progress-label">Overall Progress</div>
+            <div class="progress-small-text" id="topic-count-text">0 / 0 topics</div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+        </div>
+        <div class="progress-percentage" id="progress-percentage">0<span>%</span></div>
+        <button class="reset-btn" id="reset-btn">
+          <span class="reset-icon">↺</span> Reset all
+        </button>
+      </div>
+
+      <div class="topics-scroll">
+        <!-- Fundamentals -->
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">1. C++ Fundamentals</h2>
+              <p class="section-subtitle">বেসিক সিনট্যাক্স, ডেটা টাইপ, কন্ট্রোল ফ্লো ইত্যাদি।</p>
+            </div>
+            <div class="section-count" id="count-fundamentals">0 / 0</div>
+          </div>
+          <div class="topics-grid">
+            <label class="topic">
+              <input type="checkbox" id="t-setup">
+              <div class="topic-text">
+                <span class="topic-title">C++ toolchain setup</span>
+                <span class="topic-note">Compiler (g++, clang), IDE/Editor সেটআপ</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-structure">
+              <div class="topic-text">
+                <span class="topic-title">Basic program structure</span>
+                <span class="topic-note">main(), header, compile → run flow</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-types">
+              <div class="topic-text">
+                <span class="topic-title">Data types & variables</span>
+                <span class="topic-note">int, double, bool, char, auto</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-constants-cast">
+              <div class="topic-text">
+                <span class="topic-title">Constants & casting</span>
+                <span class="topic-note">const, constexpr, type casting ধারণা</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-io">
+              <div class="topic-text">
+                <span class="topic-title">Input / Output</span>
+                <span class="topic-note">cin, cout, std::endl, ফাস্ট I/O ধারণা</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-operators">
+              <div class="topic-text">
+                <span class="topic-title">Operators</span>
+                <span class="topic-note">Arithmetic, logical, comparison, bitwise</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-conditionals">
+              <div class="topic-text">
+                <span class="topic-title">Conditionals</span>
+                <span class="topic-note">if / else, switch, ternary অপারেটর</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-loops">
+              <div class="topic-text">
+                <span class="topic-title">Loops</span>
+                <span class="topic-note">for, while, do-while, range-based for</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-functions">
+              <div class="topic-text">
+                <span class="topic-title">Functions (basic)</span>
+                <span class="topic-note">Declaration, definition, call, return</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-func-overload">
+              <div class="topic-text">
+                <span class="topic-title">Function overloading</span>
+                <span class="topic-note">একই নামে একাধিক ফাংশন, default args</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-arrays">
+              <div class="topic-text">
+                <span class="topic-title">Arrays</span>
+                <span class="topic-note">1D/2D array, loop দিয়ে traversal</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-strings">
+              <div class="topic-text">
+                <span class="topic-title">Strings (std::string)</span>
+                <span class="topic-note">input, length, concatenation, substr</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-pointers">
+              <div class="topic-text">
+                <span class="topic-title">Pointers</span>
+                <span class="topic-note">address, dereference, pointer arithmetic</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-references">
+              <div class="topic-text">
+                <span class="topic-title">References</span>
+                <span class="topic-note">alias, function parameter by reference</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-dynamic-memory">
+              <div class="topic-text">
+                <span class="topic-title">Dynamic memory</span>
+                <span class="topic-note">new/delete, memory leak কনসেপ্ট</span>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- OOP & Modern C++ -->
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">2. OOP & Modern C++</h2>
+              <p class="section-subtitle">বড় সফটওয়্যার ও রোবট সিস্টেমের জন্য দরকারি কনসেপ্ট।</p>
+            </div>
+            <div class="section-count" id="count-oop">0 / 0</div>
+          </div>
+          <div class="topics-grid">
+            <label class="topic">
+              <input type="checkbox" id="t-classes-objects">
+              <div class="topic-text">
+                <span class="topic-title">Classes & objects</span>
+                <span class="topic-note">class, member, object</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-constructors">
+              <div class="topic-text">
+                <span class="topic-title">Constructors & destructors</span>
+                <span class="topic-note">initializer list, RAII ধারণা</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-encapsulation">
+              <div class="topic-text">
+                <span class="topic-title">Encapsulation</span>
+                <span class="topic-note">public / private, getter/setter</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-inheritance">
+              <div class="topic-text">
+                <span class="topic-title">Inheritance</span>
+                <span class="topic-note">base/derived, reuse behavior</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-polymorphism">
+              <div class="topic-text">
+                <span class="topic-title">Polymorphism</span>
+                <span class="topic-note">virtual, override, vtable কনসেপ্ট</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-operator-overload">
+              <div class="topic-text">
+                <span class="topic-title">Operator overloading</span>
+                <span class="topic-note">+ , &lt;&lt;, == কাস্টম ক্লাসে ব্যবহার</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-templates">
+              <div class="topic-text">
+                <span class="topic-title">Templates</span>
+                <span class="topic-note">generic function & class</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-stl-containers">
+              <div class="topic-text">
+                <span class="topic-title">STL containers</span>
+                <span class="topic-note">vector, array, list, map ইত্যাদি</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-stl-algorithms">
+              <div class="topic-text">
+                <span class="topic-title">STL algorithms</span>
+                <span class="topic-note">sort, find, for_each, iterator</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-exceptions">
+              <div class="topic-text">
+                <span class="topic-title">Exception handling</span>
+                <span class="topic-note">try / catch / throw বেসিকস</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-file-io">
+              <div class="topic-text">
+                <span class="topic-title">File handling</span>
+                <span class="topic-note">ifstream, ofstream দিয়ে ফাইল read/write</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-smart-pointers">
+              <div class="topic-text">
+                <span class="topic-title">Smart pointers</span>
+                <span class="topic-note">unique_ptr, shared_ptr, weak_ptr</span>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- Robotics -->
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">3. C++ for Robotics</h2>
+              <p class="section-subtitle">টাইমিং, থ্রেড, ROS, hardware interface ইত্যাদি।</p>
+            </div>
+            <div class="section-count" id="count-robotics">0 / 0</div>
+          </div>
+          <div class="topics-grid">
+            <label class="topic">
+              <input type="checkbox" id="t-time">
+              <div class="topic-text">
+                <span class="topic-title">Time & delays</span>
+                <span class="topic-note">std::chrono, sleep_for</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-multithreading">
+              <div class="topic-text">
+                <span class="topic-title">Multithreading</span>
+                <span class="topic-note">std::thread, mutex, race condition</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-hw-interfaces">
+              <div class="topic-text">
+                <span class="topic-title">Hardware interfaces</span>
+                <span class="topic-note">UART / I2C / SPI – high level ধারণা</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-linear-algebra">
+              <div class="topic-text">
+                <span class="topic-title">Linear algebra library</span>
+                <span class="topic-note">Eigen দিয়ে vector / matrix ops</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-ros-basics">
+              <div class="topic-text">
+                <span class="topic-title">ROS basics (C++)</span>
+                <span class="topic-note">node, topic, pub/sub – concept + উদাহরণ</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-cmake">
+              <div class="topic-text">
+                <span class="topic-title">CMake & build</span>
+                <span class="topic-note">simple CMakeLists, target_link_libraries</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-realtime">
+              <div class="topic-text">
+                <span class="topic-title">Real‑time & performance</span>
+                <span class="topic-note">latency, determinism, basic optimization চিন্তা</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-logging-debug">
+              <div class="topic-text">
+                <span class="topic-title">Logging & debugging</span>
+                <span class="topic-note">gdb বেসিক, লগিং, assert</span>
+              </div>
+            </label>
+            <label class="topic">
+              <input type="checkbox" id="t-clean-code">
+              <div class="topic-text">
+                <span class="topic-title">Clean & safe C++</span>
+                <span class="topic-note">RAII, undefined behavior এড়ানো</span>
+              </div>
+            </label>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- RIGHT: docs viewer -->
+    <aside class="card-side">
+      <div>
+        <h2 class="side-title">Topic details (Bangla)</h2>
+        <p class="side-sub">বাম দিকের যে কোনো টপিকের উপর ক্লিক করলেই এখানে ব্যাখ্যা + উদাহরণ দেখতে পাবে।</p>
+      </div>
+
+      <div class="doc-viewer">
+        <h3 id="doc-title">শুরু করার টিপস</h3>
+        <div id="doc-content">
+          <p>প্রথমে উপরের <b>C++ Fundamentals</b> অংশটা ধীরে ধীরে শেষ করো।</p>
+          <ul>
+            <li>প্রতিটা টপিক শেখার পর অন্তত ২–৩টা ছোট প্রোগ্রাম লিখে practice করো।</li>
+            <li>টপিকের উপর ক্লিক করলে এখানে shortcut নোট + example code পাবে।</li>
+            <li>প্রয়োজন হলে আলাদা নোটবুক বা Obsidian/Notion‑এ নিজের নোট লেখো।</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="side-footer">
+        <span><strong>Tip:</strong> মনে রাখো, কনসেপ্ট বুঝে প্র্যাকটিস না করলে শুধু পড়ে লাভ কম।</span>
+        <span>আরো ডিটেইল টপিক চাইলে আমাকে আলাদা করে সে টপিকের নাম বলো।</span>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "cpp_robotics_tracker_v2";
+
+      const checkboxes = Array.from(
+        document.querySelectorAll('.topic input[type="checkbox"]')
+      );
+      const topicLabels = Array.from(document.querySelectorAll('.topic'));
+
+      const progressBar = document.getElementById("progress-bar");
+      const progressPercentageEl = document.getElementById("progress-percentage");
+      const topicCountText = document.getElementById("topic-count-text");
+      const resetBtn = document.getElementById("reset-btn");
+
+      const sectionCounts = {
+        fundamentals: {
+          el: document.getElementById("count-fundamentals"),
+          ids: [
+            "t-setup","t-structure","t-types","t-constants-cast","t-io",
+            "t-operators","t-conditionals","t-loops","t-functions",
+            "t-func-overload","t-arrays","t-strings","t-pointers",
+            "t-references","t-dynamic-memory"
+          ]
+        },
+        oop: {
+          el: document.getElementById("count-oop"),
+          ids: [
+            "t-classes-objects","t-constructors","t-encapsulation",
+            "t-inheritance","t-polymorphism","t-operator-overload",
+            "t-templates","t-stl-containers","t-stl-algorithms",
+            "t-exceptions","t-file-io","t-smart-pointers"
+          ]
+        },
+        robotics: {
+          el: document.getElementById("count-robotics"),
+          ids: [
+            "t-time","t-multithreading","t-hw-interfaces","t-linear-algebra",
+            "t-ros-basics","t-cmake","t-realtime","t-logging-debug","t-clean-code"
+          ]
+        }
+      };
+
+      /* ---------- Docs data ---------- */
+      const docTitleEl = document.getElementById("doc-title");
+      const docContentEl = document.getElementById("doc-content");
+      let activeLabel = null;
+
+      const DOCS = {
+        /* Fundamentals */
+        "t-setup": {
+          title: "C++ toolchain setup",
+          html: `
+<p>C++ কোড রান করার জন্য তিনটা জিনিস লাগে:</p>
+<ul>
+  <li><b>Compiler</b> – যেমন g++, clang, MSVC (Windows এ Visual Studio).</li>
+  <li><b>Editor / IDE</b> – VS Code, CLion, Code::Blocks ইত্যাদি।</li>
+  <li><b>Build tools</b> – কমপক্ষে টার্মিনালে g++ চালাতে পারলেই হবে।</li>
+</ul>
+<h4>Windows এ g++ ইনস্টল (MinGW-w64 উদাহরণ)</h4>
+<ul>
+  <li>MSYS2 / MinGW-w64 ডাউনলোড করে ইনস্টল করো।</li>
+  <li>g++.exe যেন <code>PATH</code> এ থাকে, মানে Command Prompt এ <code>g++ --version</code> দিলে কাজ করে।</li>
+</ul>
+<h4>VS Code সেটআপ</h4>
+<ul>
+  <li>VS Code ইন্সটল → Extensions থেকে “C/C++” (ms-vscode.cpptools) ইনস্টল।</li>
+  <li>একটা <code>hello.cpp</code> বানিয়ে নিচের মত কোড লিখো এবং টার্মিনাল থেকে কম্পাইল করো।</li>
+</ul>
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    cout &lt;&lt; "Hello, C++!\\n";
+    return 0;
+}</code></pre>
+<pre><code>g++ hello.cpp -o hello
+./hello</code></pre>
+<p><b>Practice:</b> নিজে হাতে g++ দিয়ে দুই-তিনটা ফাইল কম্পাইল করে রান করো।</p>
+          `
+        },
+        "t-structure": {
+          title: "Basic program structure",
+          html: `
+<p>প্রতিটা C++ প্রোগ্রামের একটা entry point থাকে – <code>int main()</code> ফাংশন।</p>
+<ul>
+  <li><b>Header</b> – যেমন <code>#include &lt;iostream&gt;</code> দিয়ে লাইব্রেরি ইমপোর্ট।</li>
+  <li><b>namespace</b> – প্রায়ই <code>using namespace std;</code> ব্যবহার করা হয় (ছোট প্রোগ্রামে ok)।</li>
+  <li><b>main()</b> – এখান থেকেই প্রোগ্রাম চালু হয়, শেষ হলে একটা int ভ্যালু রিটার্ন করে।</li>
+</ul>
+<pre><code>#include &lt;iostream&gt;   // header
+
+using namespace std;  // std::cout → cout লেখা সহজ
+
+int main() {          // entry point
+    cout &lt;&lt; "Robot starting..." &lt;&lt; endl;
+    return 0;         // 0 মানে সব ঠিক ছিল
+}</code></pre>
+<p><b>Practice:</b> main() এর ভিতরে নিজের নাম, বয়স, পছন্দের রোবটিক্স ফিল্ড প্রিন্ট করে দেখো।</p>
+          `
+        },
+        "t-types": {
+          title: "Data types & variables",
+          html: `
+<p>ভ্যারিয়েবল মানে হলো মেমরিতে একটা নাম দেয়া ঘর, যেখানে ডেটা থাকে।</p>
+<ul>
+  <li><code>int</code> – পূর্ণ সংখ্যা (−2,147,483,648 থেকে 2,147,483,647 এর মত)।</li>
+  <li><code>double</code> – দশমিক সহ সংখ্যা (ফ্লোটিং পয়েন্ট)।</li>
+  <li><code>bool</code> – true / false.</li>
+  <li><code>char</code> – এক অক্ষর (যেমন 'A', 'b').</li>
+  <li><code>auto</code> – টাইপ কম্পাইলার নিজে ধরে নেবে।</li>
+</ul>
+<pre><code>int speed = 10;
+double dt = 0.01;
+bool emergencyStop = false;
+char grade = 'A';
+auto distance = 3.5;   // এখানে auto → double ধরেছে</code></pre>
+<p><b>Practice:</b> বিভিন্ন টাইপের ভ্যারিয়েবল ডিক্লেয়ার করে প্রিন্ট করো এবং টাইপ পরিবর্তন করে দেখো (int → double ইত্যাদি)।</p>
+          `
+        },
+        "t-constants-cast": {
+          title: "Constants & type casting",
+          html: `
+<p><b>const</b> মানে একবার ভ্যালু সেট করলে আর বদলানো যাবে না। কনফিগ, প্যারামিটার ইত্যাদির জন্য খুব কাজে লাগে।</p>
+<pre><code>const double PI = 3.14159;
+// PI = 3.2;  // ভুল, কম্পাইল হবে না</code></pre>
+<p>Type casting মানে এক টাইপ থেকে আরেক টাইপে রূপান্তর:</p>
+<ul>
+  <li><b>implicit</b> – অনেক সময় কম্পাইলার নিজে করে (int → double).</li>
+  <li><b>explicit</b> – আপনি নিজে বলে দিচ্ছেন (double → int).</li>
+</ul>
+<pre><code>double x = 3.7;
+int a = (int)x;            // পুরনো স্টাইল cast
+int b = static_cast&lt;int&gt;(x); // preferred C++ cast</code></pre>
+<p><b>Practice:</b> ডিগ্রি থেকে রেডিয়ান কনভার্ট করার জন্য একটা ছোট ফাংশন বানাও যেখানে const এবং casting দুটোই ব্যবহার করো।</p>
+          `
+        },
+        "t-io": {
+          title: "Input / Output – cin, cout",
+          html: `
+<p><code>std::cout</code> দিয়ে স্ক্রিনে প্রিন্ট, <code>std::cin</code> দিয়ে কনসোল থেকে ইনপুট নেওয়া হয়।</p>
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int age;
+    cout &lt;&lt; "Age দাও: ";
+    cin &gt;&gt; age;          // ইউজার ইনপুট
+
+    cout &lt;&lt; "তোমার বয়স: " &lt;&lt; age &lt;&lt; endl;
+}</code></pre>
+<ul>
+  <li><code>endl</code> – newline + output flush (robot log এ কাজে লাগে)।</li>
+  <li><code>\\n</code> – শুধু newline, পারফরম্যান্সে অনেক সময় ভাল।</li>
+</ul>
+<p><b>Practice:</b> দুইটা সংখ্যা ইনপুট নিয়ে যোগ, বিয়োগ, গুণ, ভাগ করে প্রিন্ট করে এমন ক্যালকুলেটর বানাও।</p>
+          `
+        },
+        "t-operators": {
+          title: "Operators",
+          html: `
+<p>কিছু জরুরি অপারেটর:</p>
+<ul>
+  <li><b>Arithmetic</b>: <code>+ - * / %</code></li>
+  <li><b>Comparison</b>: <code>== != &lt; &gt; &lt;= &gt;=</code></li>
+  <li><b>Logical</b>: <code>&amp;&amp;</code> (AND), <code>||</code> (OR), <code>!</code> (NOT)</li>
+  <li><b>Assignment</b>: <code>= += -= *= /=</code></li>
+  <li><b>Bitwise</b>: <code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code> – embedded/robotics এ কাজে লাগে।</li>
+</ul>
+<pre><code>int a = 5, b = 2;
+int sum = a + b;      // 7
+bool ok = (a &gt; b) &amp;&amp; (b &gt; 0); // true
+
+unsigned char flags = 0b00000001;
+flags = flags &lt;&lt; 2;  // 0b00000100</code></pre>
+<p><b>Practice:</b> তিনটা সেন্সর ভ্যালুর উপর কিছু logical condition লিখে নিজে চিন্তা করো কোন কন্ডিশনে রোবট থামবে/চলবে।</p>
+          `
+        },
+        "t-conditionals": {
+          title: "Conditionals – if / else / switch",
+          html: `
+<p>Conditionals দিয়ে "যদি...তাহলে..." টাইপ ডিসিশন নেওয়া হয়।</p>
+<pre><code>int speed;
+cin &gt;&gt; speed;
+
+if (speed &gt; 80) {
+    cout &lt;&lt; "Slow down!" &lt;&lt; endl;
+} else if (speed &gt; 40) {
+    cout &lt;&lt; "Normal speed" &lt;&lt; endl;
+} else {
+    cout &lt;&lt; "Too slow" &lt;&lt; endl;
+}</code></pre>
+<p><code>switch</code> যখন fixed options থাকে:</p>
+<pre><code>int mode;
+cin &gt;&gt; mode;
+
+switch (mode) {
+case 0: cout &lt;&lt; "Idle"; break;
+case 1: cout &lt;&lt; "Auto"; break;
+case 2: cout &lt;&lt; "Manual"; break;
+default: cout &lt;&lt; "Unknown mode";
+}</code></pre>
+<p><b>Practice:</b> সেন্সর ভ্যালু দেখে ৩–৪ টা আলাদা মেসেজ দেখায় এমন প্রোগ্রাম বানাও।</p>
+          `
+        },
+        "t-loops": {
+          title: "Loops – for / while",
+          html: `
+<p>একই কোড অনেকবার চালানোর জন্য loop ব্যবহার হয়।</p>
+<pre><code>// 1 থেকে 5 প্রিন্ট
+for (int i = 1; i &lt;= 5; i++) {
+    cout &lt;&lt; i &lt;&lt; " ";
+}</code></pre>
+<pre><code>int i = 1;
+while (i &lt;= 5) {
+    cout &lt;&lt; i &lt;&lt; " ";
+    i++;
+}</code></pre>
+<p>range-based for (C++11+):</p>
+<pre><code>int arr[3] = {10, 20, 30};
+for (int x : arr) {
+    cout &lt;&lt; x &lt;&lt; endl;
+}</code></pre>
+<p><b>Practice:</b> loop দিয়ে 1–100 এর মধ্যে জোড় সংখ্যা, odd সংখ্যা, আর sum বের করো।</p>
+          `
+        },
+        "t-functions": {
+          title: "Functions (basic)",
+          html: `
+<p>Function মানে কাজের একটা ছোট প্যাকেট – আলাদা করে লিখে বারবার ব্যবহার করা যায়।</p>
+<pre><code>int add(int a, int b) {   // declaration + definition
+    return a + b;
+}
+
+int main() {
+    int s = add(3, 4);    // call
+    cout &lt;&lt; "Sum = " &lt;&lt; s &lt;&lt; endl;
+}</code></pre>
+<ul>
+  <li>Parameter by value – কপি যায়, আসল ভ্যারিয়েবল বদলায় না।</li>
+  <li>Parameter by reference – &amp; ব্যবহার করলে আসল ভ্যারিয়েবল বদলাতে পারো।</li>
+</ul>
+<pre><code>void scale(double &amp;x) {   // reference parameter
+    x *= 2;
+}</code></pre>
+<p><b>Practice:</b> distance, speed, time বের করার জন্য ২–৩টা আলাদা function বানাও।</p>
+          `
+        },
+        "t-arrays": {
+          title: "Arrays",
+          html: `
+<p>Array মানে একই টাইপের ভ্যালুর লিস্ট, fixed size:</p>
+<pre><code>int a[5];                // 5টা int (ইনিশিয়ালাইজ না করলে garbage)
+int b[3] = {1, 2, 3};    // 3টা ভ্যালু
+</code></pre>
+<p>Loop দিয়ে ট্রাভার্স:</p>
+<pre><code>int sensor[4] = {10, 15, 20, 25};
+
+for (int i = 0; i &lt; 4; i++) {
+    cout &lt;&lt; "sensor[" &lt;&lt; i &lt;&lt; "] = " &lt;&lt; sensor[i] &lt;&lt; endl;
+}</code></pre>
+<p><b>Practice:</b> 10 লম্বা একটা array নিয়ে তাতে ইনপুট থেকে ভ্যালু নিয়ে max, min, average বের করো।</p>
+          `
+        },
+        "t-strings": {
+          title: "Strings (std::string)",
+          html: `
+<p><code>std::string</code> দিয়ে টেক্সট হ্যান্ডল করা হয় (C-style <code>char*</code> এর থেকে অনেক safe).</p>
+<pre><code>#include &lt;string&gt;
+
+string name;
+cout &lt;&lt; "Name: ";
+getline(cin, name);   // পুরো লাইন ইনপুট
+
+cout &lt;&lt; "Length = " &lt;&lt; name.size() &lt;&lt; endl;
+cout &lt;&lt; "First char = " &lt;&lt; name[0] &lt;&lt; endl;</code></pre>
+<p>যোগ করা:</p>
+<pre><code>string full = "Hello " + name;
+cout &lt;&lt; full &lt;&lt; endl;</code></pre>
+<p><b>Practice:</b> ইউজার থেকে নাম, ডিপার্টমেন্ট, ইউনিভার্সিটির নাম নিয়ে ফরম্যাট করে একটা বাক্য বানাও।</p>
+          `
+        },
+        "t-pointers": {
+          title: "Pointers – address & dereference",
+          html: `
+<p>Pointer হলো এমন ভ্যারিয়েবল যেটা আরেক ভ্যারিয়েবলের address ধরে রাখে।</p>
+<pre><code>int x = 10;
+int *p = &amp;x;    // p তে x এর address
+
+cout &lt;&lt; "x = " &lt;&lt; x &lt;&lt; endl;
+cout &lt;&lt; "p points to address " &lt;&lt; p &lt;&lt; endl;
+cout &lt;&lt; "*p = " &lt;&lt; *p &lt;&lt; endl;  // dereference → 10</code></pre>
+<p>*p বদলালে আসল x বদলে যায়:</p>
+<pre><code>*p = 20;
+cout &lt;&lt; x;   // 20</code></pre>
+<p><b>Practice:</b> একটা function বানাও যেটা pointer নিয়ে ভ্যালু দ্বিগুণ করে দেয়।</p>
+          `
+        },
+        "t-references": {
+          title: "References",
+          html: `
+<p>Reference হলো pointer-এর মতই, কিন্তু সহজ সিনট্যাক্স – কোনো ভ্যারিয়েবলের <b>অন্য নাম (alias)</b>।</p>
+<pre><code>int x = 5;
+int &amp;ref = x;  // ref আর x একই মেমরি
+
+ref = 10;
+cout &lt;&lt; x;    // 10</code></pre>
+<p>Function parameter by reference:</p>
+<pre><code>void increment(int &amp;a) {
+    a++;
+}
+
+int main() {
+    int v = 7;
+    increment(v);   // v এখন 8
+}</code></pre>
+<p><b>Practice:</b> তিনটা ভ্যারিয়েবল reference দিয়ে swap করার প্রোগ্রাম লেখো।</p>
+          `
+        },
+        "t-dynamic-memory": {
+          title: "Dynamic memory – new / delete",
+          html: `
+<p>Dynamic memory তখন দরকার হয় যখন size আগে থেকে ঠিক নেই (runtime এ ঠিক হবে)।</p>
+<pre><code>int *p = new int;    // heap থেকে একটার জন্য জায়গা
+*p = 42;
+cout &lt;&lt; *p &lt;&lt; endl;
+delete p;           // Free করতে ভুললে memory leak হবে</code></pre>
+<p>Dynamic array:</p>
+<pre><code>int n;
+cin &gt;&gt; n;
+int *arr = new int[n];
+
+for (int i = 0; i &lt; n; i++) cin &gt;&gt; arr[i];
+// কাজ শেষ
+delete[] arr;</code></pre>
+<p><b>Note:</b> modern C++ এ বেশিরভাগ ক্ষেত্রে raw <code>new/delete</code> এর বদলে <b>std::vector</b> বা <b>smart pointer</b> ব্যবহার করাই ভাল।</p>
+          `
+        },
+
+        /* OOP (সংক্ষিপ্ত) */
+        "t-classes-objects": {
+          title: "Classes & objects",
+          html: `
+<p>Class হলো নিজের ডেটা + ফাংশন একসাথে রাখা একটা নকশা। Object হলো সেই নকশা থেকে বানানো আসল ইনস্ট্যান্স।</p>
+<pre><code>class Motor {
+public:
+    int id;
+    double speed;
+
+    void setSpeed(double s) { speed = s; }
+};
+
+int main() {
+    Motor m1;
+    m1.id = 1;
+    m1.setSpeed(10.5);
+}</code></pre>
+<p><b>Practice:</b> Robot নামে একটা class বানিয়ে name, batteryLevel, move() ইত্যাদি যোগ করো।</p>
+          `
+        },
+        "t-constructors": {
+          title: "Constructors & destructors",
+          html: `
+<p>Constructor object তৈরি হওয়ার সময় অটো কল হয়, সাধারণত initial setup করার জন্য। Destructor object destroy হওয়ার সময় কল হয়, cleanup করার জন্য।</p>
+<pre><code>class Motor {
+public:
+    int id;
+    Motor(int motorId) : id(motorId) {   // constructor
+        cout &lt;&lt; "Motor " &lt;&lt; id &lt;&lt; " init" &lt;&lt; endl;
+    }
+    ~Motor() {                           // destructor
+        cout &lt;&lt; "Motor " &lt;&lt; id &lt;&lt; " off" &lt;&lt; endl;
+    }
+};</code></pre>
+<p><b>Practice:</b> FileLogger নামের class বানিয়ে constructor এ ফাইল ওপেন, destructor এ ফাইল close করাও।</p>
+          `
+        },
+        "t-encapsulation": {
+          title: "Encapsulation & access specifiers",
+          html: `
+<p>Encapsulation মানে ডেটা লুকিয়ে রাখা + দরকার মতো interface দেখানো।</p>
+<pre><code>class Battery {
+private:
+    double level;      // বাইরে থেকে সরাসরি পাওয়া যাবে না
+public:
+    void setLevel(double l) {
+        if (l &lt; 0) l = 0;
+        if (l &gt; 100) l = 100;
+        level = l;
+    }
+    double getLevel() const { return level; }
+};</code></pre>
+<p><b>Practice:</b> Sensor class বানিয়ে rawValue private রাখো, আর public ফাংশন দিয়ে filtered value ফেরত দাও।</p>
+          `
+        },
+        "t-inheritance": {
+          title: "Inheritance",
+          html: `
+<p>Inheritance দিয়ে common behavior reuse করা হয় – Base class থেকে Derived class।</p>
+<pre><code>class Robot {
+public:
+    void sayHello() { cout &lt;&lt; "Hello\\n"; }
+};
+
+class WheeledRobot : public Robot {
+public:
+    void drive() { cout &lt;&lt; "Driving...\\n"; }
+};</code></pre>
+<p><b>Practice:</b> Robot → WheeledRobot / DroneRobot দুটো subclass বানিয়ে আলাদা আলাদা move() ফাংশন লেখো।</p>
+          `
+        },
+        "t-polymorphism": {
+          title: "Polymorphism & virtual functions",
+          html: `
+<p>Polymorphism মানে একই interface কিন্তু আলাদা আচরণ – base pointer দিয়ে derived এর behavior কল করা যায়।</p>
+<pre><code>class Robot {
+public:
+    virtual void move() { cout &lt;&lt; "Robot moving\\n"; }
+    virtual ~Robot() = default;
+};
+
+class WheeledRobot : public Robot {
+public:
+    void move() override { cout &lt;&lt; "Wheels moving\\n"; }
+};</code></pre>
+<p><b>Practice:</b> Robot* এর একটা array বানিয়ে তাতে WheeledRobot/DroneRobot রেখে loop এর মাধ্যমে move() কল করো।</p>
+          `
+        },
+
+        /* Robotics (সংক্ষিপ্ত) */
+        "t-time": {
+          title: "Time & delays (std::chrono)",
+          html: `
+<p>রোবটের control loop এ নির্দিষ্ট time step রাখা খুব গুরুত্বপূর্ণ।</p>
+<pre><code>#include &lt;chrono&gt;
+#include &lt;thread&gt;
+
+using namespace std::chrono_literals;
+
+int main() {
+    while (true) {
+        // control logic
+        std::this_thread::sleep_for(10ms);  // 10 millisecond delay
+    }
+}</code></pre>
+<p><b>Practice:</b> প্রতি 100ms এ sensor read + print করে এমন লুপ লিখো।</p>
+          `
+        },
+        "t-multithreading": {
+          title: "Multithreading (overview)",
+          html: `
+<p>একই প্রোগ্রামে একাধিক কাজ parallel চালানোর জন্য thread ব্যবহার হয় (যেমন এক থ্রেডে সেন্সর read, আরেকটায় control). </p>
+<pre><code>#include &lt;thread&gt;
+
+void readSensors() {
+    // ...
+}
+void controlLoop() {
+    // ...
+}
+
+int main() {
+    std::thread t1(readSensors);
+    std::thread t2(controlLoop);
+    t1.join();
+    t2.join();
+}</code></pre>
+<p>ডেটা শেয়ার করলে অবশ্যই <code>std::mutex</code> ইত্যাদি দিয়ে সেফ করতে হবে (data race এড়াতে)।</p>
+          `
+        },
+        "t-ros-basics": {
+          title: "ROS basics with C++ (overview)",
+          html: `
+<p>ROS এ C++ node লিখতে সাধারণত <code>roscpp</code> প্যাকেজ ইউজ করা হয়।</p>
+<pre><code>#include "ros/ros.h"
+#include "std_msgs/String.h"
+
+int main(int argc, char **argv) {
+    ros::init(argc, argv, "talker");
+    ros::NodeHandle nh;
+    ros::Publisher pub = nh.advertise&lt;std_msgs::String&gt;("chatter", 10);
+
+    ros::Rate loop_rate(10); // 10 Hz
+    while (ros::ok()) {
+        std_msgs::String msg;
+        msg.data = "hello from C++ node";
+        pub.publish(msg);
+        ros::spinOnce();
+        loop_rate.sleep();
+    }
+}</code></pre>
+<p><b>Practice:</b> ROS tutorial দেখে একটা publisher + subscriber node বানিয়ে এই কাঠামো বোঝার চেষ্টা করো।</p>
+          `
+        },
+        "t-clean-code": {
+          title: "Clean & safe C++ (robotics এ খুব গুরুত্বপূর্ণ)",
+          html: `
+<ul>
+  <li>Long function না লিখে ছোট ছোট ফাংশনে ভাগ করো।</li>
+  <li>Raw <code>new/delete</code> এড়িয়ে <code>std::vector</code>, smart pointer ব্যবহার করো।</li>
+  <li>সবসময় initialization করো (uninitialized ভ্যারিয়েবল = random বাগ)।</li>
+  <li>রোবটিক্সে especially boundary check, null check ভালোভাবে করো।</li>
+</ul>
+<p><b>Practice:</b> আগের লেখা কোনো কোড নিয়ে দেখো কোথায় naming improve করা যায়, কোথায় RAII ব্যবহার করা যায়।</p>
+          `
+        }
+      };
+
+      function showDoc(id) {
+        const data = DOCS[id];
+        topicLabels.forEach(l => l.classList.remove("active"));
+        const cb = document.getElementById(id);
+        if (cb) {
+          const lbl = cb.closest(".topic");
+          if (lbl) lbl.classList.add("active");
+        }
+
+        if (!data) {
+          docTitleEl.textContent = "এই টপিকের জন্য ছোট নোট এখনো সেট করা হয়নি";
+          docContentEl.innerHTML = "<p>তুমি চাইলে নিজে নোট লিখে ফাইলটায় এড করতে পারো, অথবা আমাকে আলাদা করে এই টপিকের নাম বলে ডিটেইল ব্যাখ্যা চাইতে পারো।</p>";
+          return;
+        }
+        docTitleEl.textContent = data.title;
+        docContentEl.innerHTML = data.html;
+      }
+
+      /* ---------- Progress logic ---------- */
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return typeof parsed === "object" && parsed !== null ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+      function saveState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      function updateSectionCounts() {
+        Object.values(sectionCounts).forEach(section => {
+          const total = section.ids.length;
+          let done = 0;
+          section.ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.checked) done++;
+          });
+          if (section.el) section.el.textContent = done + " / " + total;
+        });
+      }
+
+      function updateOverallProgress() {
+        const total = checkboxes.length;
+        const completed = checkboxes.filter(cb => cb.checked).length;
+        const percent = total === 0 ? 0 : Math.round(completed / total * 100);
+
+        progressBar.style.width = percent + "%";
+        if (percent === 100) progressBar.classList.add("complete");
+        else progressBar.classList.remove("complete");
+
+        progressPercentageEl.innerHTML = percent + "<span>%</span>";
+        topicCountText.textContent = completed + " / " + total + " topics";
+
+        updateSectionCounts();
+      }
+
+      function init() {
+        const saved = loadState();
+
+        checkboxes.forEach(cb => {
+          const id = cb.id;
+          if (id && Object.prototype.hasOwnProperty.call(saved, id)) {
+            cb.checked = !!saved[id];
+          }
+          cb.addEventListener("change", () => {
+            const state = loadState();
+            state[id] = cb.checked;
+            saveState(state);
+            updateOverallProgress();
+          });
+        });
+
+        // label এ ক্লিক করলে docs দেখাও
+        topicLabels.forEach(label => {
+          label.addEventListener("click", () => {
+            const cb = label.querySelector('input[type="checkbox"]');
+            if (cb && cb.id) {
+              showDoc(cb.id);
+            }
+          });
+        });
+
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            const ok = window.confirm("সব টপিকের টিক মুছে দিয়ে একদম নতুন করে শুরু করতে চাও?");
+            if (!ok) return;
+            checkboxes.forEach(cb => (cb.checked = false));
+            saveState({});
+            updateOverallProgress();
+          });
+        }
+
+        updateOverallProgress();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
